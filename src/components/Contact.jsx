@@ -21,6 +21,7 @@ export default function Contact() {
   const handleSubmit = async (e) => {
     e.preventDefault()
     if (status === 'sending') return
+    setStatus('sending')
 
     const form = formRef.current
     if (!form) return
@@ -36,8 +37,6 @@ export default function Contact() {
       return
     }
 
-    setStatus('sending')
-
     const { serviceId, templateId, publicKey } = emailjsConfig || {}
     const isConfigured =
       Boolean(serviceId && templateId && publicKey) &&
@@ -46,12 +45,10 @@ export default function Contact() {
       publicKey !== 'YOUR_EMAILJS_PUBLIC_KEY'
 
     if (!isConfigured) {
-      const mailtoSubject = `Portfolio Contact from ${firstName} ${lastName}`
-      const mailtoBody = `From: ${firstName} ${lastName}\nEmail: ${email}\n\n${message}`
       window.open(
-        `mailto:${personalInfo.emails.primary}?subject=${encodeURIComponent(
-          mailtoSubject
-        )}&body=${encodeURIComponent(mailtoBody)}`,
+        `mailto:${personalInfo.emails.primary}?subject=Portfolio Contact from ${firstName} ${lastName}&body=${encodeURIComponent(
+          `From: ${firstName} ${lastName}\nEmail: ${email}\n\n${message}`
+        )}`,
         '_blank'
       )
       setStatus('success')
@@ -62,7 +59,7 @@ export default function Contact() {
 
     try {
       const emailjs = await import('@emailjs/browser')
-      await emailjs.sendForm(serviceId, templateId, form, publicKey)
+      await emailjs.sendForm(serviceId, templateId, formRef.current, publicKey)
       setStatus('success')
       form.reset()
     } catch (err) {
@@ -120,7 +117,7 @@ export default function Contact() {
           <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="flex flex-col gap-10 md:gap-12 mt-8"
+            className="flex flex-col gap-12 mt-8"
           >
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
               {/* Left Column: Underline Inputs */}
@@ -132,7 +129,7 @@ export default function Contact() {
                     name="first_name"
                     required
                     placeholder="First Name *"
-                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white/70 text-white focus:outline-none focus:border-white transition-colors"
+                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white text-white focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div>
@@ -141,7 +138,7 @@ export default function Contact() {
                     id="lastName"
                     name="last_name"
                     placeholder="Last Name"
-                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white/70 text-white focus:outline-none focus:border-white transition-colors"
+                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white text-white focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
                 <div>
@@ -151,7 +148,7 @@ export default function Contact() {
                     name="user_email"
                     required
                     placeholder="Email Address *"
-                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white/70 text-white focus:outline-none focus:border-white transition-colors"
+                    className="w-full bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white text-white focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
@@ -163,7 +160,7 @@ export default function Contact() {
                   name="message"
                   required
                   placeholder="Tell me about your project, team, or opportunity... *"
-                  className="w-full flex-1 bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white/70 text-white focus:outline-none focus:border-white transition-colors resize-none min-h-[140px] md:min-h-[180px]"
+                  className="w-full flex-1 bg-transparent border-b border-white/40 pb-3 text-lg placeholder-white text-white focus:outline-none focus:border-white transition-colors resize-none min-h-[120px]"
                 />
               </div>
             </div>
@@ -201,14 +198,15 @@ export default function Contact() {
                 <button
                   type="submit"
                   disabled={status === 'sending'}
-                  className={`px-8 py-4 rounded-full border-2 font-bold transition-all duration-300 flex items-center justify-center gap-2 select-none shrink-0 ${status === 'sending'
+                  className={`px-8 py-4 rounded-full border-2 font-bold transition-all duration-300 flex items-center justify-center gap-2 select-none shrink-0 ${
+                    status === 'sending'
                       ? 'bg-black/30 border-white/30 text-white/60 cursor-not-allowed'
                       : status === 'success'
                         ? 'bg-emerald-600 border-emerald-400 text-white shadow-[0_0_20px_rgba(16,185,129,0.5)]'
                         : status === 'error'
                           ? 'bg-red-950 border-red-500 text-white shadow-[0_0_20px_rgba(239,68,68,0.5)]'
                           : 'border-white text-white group hover:bg-white hover:text-[#ff2a2a] cursor-pointer shadow-lg'
-                    }`}
+                  }`}
                 >
                   {status === 'sending' && (
                     <>
@@ -263,4 +261,3 @@ export default function Contact() {
     </section>
   )
 }
-
